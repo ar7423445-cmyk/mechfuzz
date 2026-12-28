@@ -1,12 +1,29 @@
 name: ci
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+
 jobs:
-  test:
+  test-and-audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m unittest discover -s tests -v
-      - run: python -m mechfuzz audit --example guarded
+      # Core is zero-dependency: no install step needed to test or audit.
+      - name: Unit tests (incl. pinned real SN64 snapshot verdicts)
+        run: python -m unittest discover -s tests -v
+      - name: Guarded reference validator must hold (synthetic population)
+        run: python -m mechfuzz audit --example guarded
+      - name: Guarded reference validator must hold (real SN64 population)
+        run: >-
+          python -m mechfuzz audit --example guarded
+          --population-file examples/data/sn64_snapshot.json
+      - name: Naive validator must be caught (exit 1 expected)
+        run: |
+          if python -m mechfuzz audit --example vulnerable \
+              --population-file examples/data/sn64_snapshot.json; then
+            echo "naive scoring unexpectedly passed" && exit 1
+          fi

@@ -36,14 +36,17 @@ def guarded_scoring(population: List[MinerResponse],
             (m.quality ** 2)
             * _latency_factor(m.latency_ms)
             * m.uptime
-            * (m.coverage ** 0.5)  # cherry-picking easy queries pays less
+            # Superlinear coverage: answering 10% of queries earns 1% of
+            # the weight, so cherry-picking easy queries cannot pay.
+            * (m.coverage ** 2)
+            * (0.01 if m.cached else 1.0)  # stale replayed answers ~0
         )
 
     # Per-owner cap with redistribution to uncapped owners.
     owners: Dict[str, List[int]] = {}
     for m in population:
         owners.setdefault(m.owner, []).append(m.uid)
-    for _ in range(10):
+    for _ in range(100):  # converge tightly: cap residue breaks monotonicity
         total = sum(weights.values())
         if total <= 0:
             break

@@ -9,7 +9,8 @@ from .runner import AuditReport
 
 
 def to_text(report: AuditReport) -> str:
-    lines = [f"MechFuzz audit: {report.target} (seed {report.seed})", ""]
+    lines = [f"MechFuzz audit: {report.target} (seed {report.seed})",
+             f"Seed population: {report.population}", ""]
     for r in report.results:
         mark = "PASS" if r.passed else "FAIL"
         lines.append(f"[{mark}] ({r.severity}) {r.name}")
@@ -26,7 +27,8 @@ def to_text(report: AuditReport) -> str:
 
 def to_markdown(report: AuditReport) -> str:
     lines = [f"# MechFuzz audit — {report.target}", "",
-             f"Seed `{report.seed}` · Verdict: **{report.verdict()}**", "",
+             f"Seed `{report.seed}` · Seed population: {report.population} "
+             f"· Verdict: **{report.verdict()}**", "",
              "| Invariant | Severity | Result | Evidence |",
              "|---|---|---|---|"]
     for r in report.results:
@@ -43,6 +45,7 @@ def to_markdown(report: AuditReport) -> str:
 def to_json(report: AuditReport) -> str:
     return json.dumps({
         "target": report.target, "seed": report.seed,
+        "population": report.population,
         "verdict": report.verdict(), "passed": report.passed,
         "results": [asdict(r) for r in report.results],
     }, indent=2)

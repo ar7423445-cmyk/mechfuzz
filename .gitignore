@@ -1,5 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-bt/
 dist/
 *.egg-info/
+demo.mp4

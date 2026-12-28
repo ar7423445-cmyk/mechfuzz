@@ -43,3 +43,9 @@ Show repo URL + Track 2 line.
 
 Checklist before recording: fresh terminal, seed 7 default, no tokens/
 paths with personal info, captions on, ≤3 min.
+
+> Note (0.2.0, after the demo video): a seventh invariant
+> (cache-replay resistance) and live-metagraph seeding via the
+> bittensor SDK were added; guarded scoring now holds 7/7 on both the
+> synthetic population and a real SN64 Chutes mainnet snapshot.
+> See docs/real-subnet-sn64.md.
